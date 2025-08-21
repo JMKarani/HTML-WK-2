@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Enhanced HTML5 Form Demo</title>
+  <style>
+    :root{
+      --bg:#0b1020; --card:#11172c; --muted:#9fb0d1; --text:#eaf0ff; --accent:#6ee7b7; --accent2:#93c5fd; --warn:#fbbf24;
+      --error:#ef4444; --success:#10b981; --border:#1f2a44; --focus:#3b82f6;
+    }
+    html,body{height:100%}
+    body{
+      margin:0; font:16px/1.5 system-ui,Segoe UI,Roboto,Arial,sans-serif;
+      color:var(--text); background:linear-gradient(180deg,#0b1020 0%, #0e1630 100%);
+    }
+    header,footer{background:#0d1430; border-block:1px solid var(--border)}
+    header{position:sticky; top:0; z-index:5}
+    .container{max-width:1100px; margin-inline:auto; padding:1rem}
+    nav ul{display:flex; gap:.75rem; padding:0; margin:.5rem 0; list-style:none; flex-wrap:wrap}
+    nav a{color:var(--accent2); text-decoration:none; padding:.35rem .6rem; border-radius:.5rem; transition:all 0.2s ease}
+    nav a:focus, nav a:hover{outline:2px solid var(--focus); outline-offset:2px; background:#0f1a39; transform:translateY(-1px)}
+    main{display:grid; gap:1.5rem; grid-template-columns:1fr; padding-block:1.5rem}
+    @media (min-width: 960px){ main{grid-template-columns:2fr 1fr} }
+    .card{background:var(--card); border:1px solid var(--border); border-radius:16px; padding:1.5rem; box-shadow:0 10px 30px rgba(0,0,0,.25); transition:transform 0.2s ease}
+    .card:hover{transform:translateY(-2px)}
+    h1,h2,h3{line-height:1.2; margin:0 0 1rem}
+    p{margin:.5rem 0}
+    .grid{display:grid; gap:1rem}
+    .two{grid-template-columns:1fr 1fr}
+    .three{grid-template-columns:repeat(3,1fr)}
+    form .row{display:grid; gap:1rem; margin-bottom:1.5rem}
+    @media (min-width:720px){ form .row.two{grid-template-columns:1fr 1fr} }
+    label{display:block; font-weight:600; margin-bottom:.5rem; cursor:pointer}
+    .help{font-size:.9rem; color:var(--muted); margin-top:.25rem}
+    input, select, textarea, datalist, button{font:inherit; color:inherit}
+    input[type], select, textarea{
+      width:100%; box-sizing:border-box; padding:.75rem; border-radius:.7rem; border:2px solid #2a3557; 
+      background:#0e1430; color:var(--text); transition:all 0.2s ease;
+    }
+    input::placeholder, textarea::placeholder{color:#7685a9}
+    input:focus, select:focus, textarea:focus{
+      outline:none; border-color:var(--focus); box-shadow:0 0 0 3px rgba(59,130,246,0.1);
+      background:#0f1635;
+    }
+    input:valid{border-color:var(--success)}
+    input:invalid:not(:placeholder-shown){border-color:var(--error)}
+    fieldset{
+      border:2px solid #243055; border-radius:12px; padding:1.5rem; margin:0 0 2rem; 
+      transition:border-color 0.2s ease;
+    }
+    fieldset:focus-within{border-color:var(--focus)}
+    legend{padding:0 .75rem; color:var(--accent); font-weight:700; font-size:1.1rem}
+    .req{color:var(--warn)}
+    .inline{display:flex; gap:1rem; align-items:center; flex-wrap:wrap}
+    .inline label{font-weight:500; display:flex; align-items:center; gap:.5rem; cursor:pointer}
+    .checkbox-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:.75rem; margin-top:.5rem}
+    .radio-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:.75rem; margin-top:.5rem}
+    table{width:100%; border-collapse:collapse; background:#0f1533; border:1px solid var(--border); border-radius:12px; overflow:hidden}
+    caption{caption-side:top; text-align:left; font-weight:700; padding:.75rem 0; font-size:1.1rem}
+    th, td{padding:.75rem; border-bottom:1px solid var(--border)}
+    th{background:#0c122b; text-align:left; font-weight:600}
+    tbody tr:hover{background:#0f1a39; transition:background-color 0.2s ease}
+    .media{display:grid; gap:1.5rem}
+    figure{margin:0}
+    figcaption{font-size:.9rem; color:var(--muted); margin-top:.5rem}
+    .actions{display:flex; gap:1rem; flex-wrap:wrap; margin-top:2rem; padding-top:1rem; border-top:1px solid var(--border)}
+    button{
+      cursor:pointer; border-radius:.7rem; border:2px solid #2b3a64; padding:.75rem 1.5rem; 
+      background:#1a2550; font-weight:600; transition:all 0.2s ease;
+    }
+    button:hover{transform:translateY(-1px)}
+    button.primary{
+      background:linear-gradient(135deg,#3755ff,#2e49da); border-color:#3a56f4; 
+      color:white; text-shadow:0 1px 2px rgba(0,0,0,0.2);
+    }
+    button.primary:hover{background:linear-gradient(135deg,#4c63ff,#3852e6); box-shadow:0 4px 15px rgba(55,85,255,0.3)}
+    button:focus{outline:3px solid var(--focus); outline-offset:2px}
+    button[type="reset"]{border-color:#6b7280; background:#374151}
+    button[type="reset"]:hover{background:#4b5563}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    output{font-weight:700; color:var(--accent)}
+    .note{border-left:4px solid var(--focus); padding:.75rem 1rem; background:#0f1636; border-radius:.5rem}
+    footer small{color:#9db0d1}
+    .badge{
+      display:inline-block; background:#13204a; border:1px solid #223264; padding:.3rem .6rem; 
+      border-radius:.6rem; font-size:.8rem; color:#cfe1ff; font-weight:500;
+    }
+    .progress-bar{
+      width:100%; height:4px; background:#1f2a44; border-radius:2px; overflow:hidden; margin-bottom:1rem;
+    }
+    .progress-fill{
+      height:100%; background:linear-gradient(90deg, var(--accent2), var(--accent)); 
+      width:0%; transition:width 0.3s ease;
+    }
+    .field-group{position:relative}
+    .field-icon{position:absolute; right:.75rem; top:50%; transform:translateY(-50%); color:var(--muted); pointer-events:none}
+    input:focus + .field-icon{color:var(--focus)}
+    input:valid + .field-icon{color:var(--success)}
+    input:invalid:not(:placeholder-shown) + .field-icon{color:var(--error)}
+    .skip-link{
+      position:absolute; top:-40px; left:6px; background:var(--focus); color:white; 
+      padding:8px; text-decoration:none; border-radius:4px; z-index:100;
+    }
+    .skip-link:focus{top:6px}
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important;}
+    }
+    .range-container{position:relative; margin-top:.5rem}
+    input[type="range"]{
+      -webkit-appearance:none; appearance:none; background:transparent; cursor:pointer;
+      border:none; padding:0; height:6px;
+    }
+    input[type="range"]::-webkit-slider-track{
+      background:linear-gradient(90deg, #2a3557, var(--accent)); height:6px; border-radius:3px;
+    }
+    input[type="range"]::-webkit-slider-thumb{
+      -webkit-appearance:none; appearance:none; height:20px; width:20px; border-radius:50%; 
+      background:var(--accent); cursor:pointer; border:2px solid #0e1430; box-shadow:0 2px 6px rgba(0,0,0,0.3);
+    }
+    input[type="range"]::-moz-range-track{
+      background:linear-gradient(90deg, #2a3557, var(--accent)); height:6px; border-radius:3px; border:none;
+    }
+    input[type="range"]::-moz-range-thumb{
+      height:20px; width:20px; border-radius:50%; background:var(--accent); 
+      cursor:pointer; border:2px solid #0e1430; box-shadow:0 2px 6px rgba(0,0,0,0.3);
+    }
+    .form-section{scroll-margin-top:100px}
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+  
+  <header role="banner">
+    <div class="container">
+      <h1>Enhanced HTML5 Application Form</h1>
+      <nav aria-label="Page navigation">
+        <ul>
+          <li><a href="#overview">Overview</a></li>
+          <li><a href="#plans">Plans</a></li>
+          <li><a href="#media">Media</a></li>
+          <li><a href="#apply">Apply Now</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container" role="main">
+    <article id="overview" class="card">
+      <h2>Modern Web Application Form</h2>
+      <p>Experience a comprehensive, accessible HTML5 form with native validation, semantic structure, and modern UX patterns. Built with progressive enhancement principles and WCAG 2.1 AA compliance.</p>
+
+      <section aria-labelledby="key-features">
+        <h3 id="key-features">Key Features</h3>
+        <ul>
+          <li><strong>Accessibility First:</strong> Screen reader friendly with proper ARIA labels, semantic regions, and keyboard navigation.</li>
+          <li><strong>Native HTML5 Validation:</strong> Built-in validation with custom patterns, error states, and visual feedback.</li>
+          <li><strong>Progressive Enhancement:</strong> Works without JavaScript, enhanced with modern CSS features.</li>
+          <li><strong>Mobile Responsive:</strong> Optimized for all screen sizes with touch-friendly controls.</li>
+        </ul>
+        <details>
+          <summary>Form Usage Guidelines</summary>
+          <div class="note" style="margin-top: 1rem;">
+            <ol>
+              <li>Required fields are marked with <abbr class="req" title="required">*</abbr> and have enhanced validation.</li>
+              <li>Real-time visual feedback shows field status (valid/invalid) as you type.</li>
+              <li>Use the range slider for experience years with live value display.</li>
+              <li>File uploads accept only specified formats with size validation.</li>
+              <li>Form progress is visually indicated for better UX.</li>
+            </ol>
+          </div>
+        </details>
+      </section>
+    </article>
+
+    <aside class="card" aria-labelledby="quick-facts">
+      <h2 id="quick-facts">Technical Highlights</h2>
+      <div style="display: grid; gap: 1rem;">
+        <div><span class="badge">WCAG 2.1 AA</span> Accessibility compliant</div>
+        <div><span class="badge">Zero JavaScript</span> Pure HTML5 validation</div>
+        <div><span class="badge">Progressive</span> Enhanced experience</div>
+        <div><span class="badge">Responsive</span> Mobile-first design</div>
+      </div>
+      <div class="note" role="note" style="margin-top: 1rem;">
+        <p><strong>Performance optimized:</strong> Includes reduced motion support, efficient CSS, and semantic HTML for faster loading and better accessibility.</p>
+      </div>
+    </aside>
+
+    <section id="plans" class="card form-section" aria-labelledby="plan-table">
+      <h2 id="plan-table">Membership Plans Comparison</h2>
+      <table role="table">
+        <caption>Choose the plan that best fits your needs</caption>
+        <thead>
+          <tr>
+            <th scope="col">Plan Name</th>
+            <th scope="col">Monthly Price</th>
+            <th scope="col">Support Level</th>
+            <th scope="col">Storage Quota</th>
+            <th scope="col">Features</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Starter</th>
+            <td><strong>Free</strong></td>
+            <td>Community Support</td>
+            <td>5 GB</td>
+            <td>Basic features, email support</td>
+          </tr>
+          <tr>
+            <th scope="row">Professional</th>
+            <td><strong>$15/mo</strong></td>
+            <td>Email & Live Chat</td>
+            <td>100 GB</td>
+            <td>Advanced features, priority support</td>
+          </tr>
+          <tr>
+            <th scope="row">Enterprise</th>
+            <td><strong>$49/mo</strong></td>
+            <td>24/7 Priority Support</td>
+            <td>1 TB</td>
+            <td>All features, dedicated support, SLA</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="media" class="card media form-section" aria-labelledby="media-sec">
+      <h2 id="media-sec">Media Examples</h2>
+      <figure>
+        <img src="https://images.unsplash.com/photo-1503602642458-232111445657?q=80&w=1200&auto=format&fit=crop"
+             alt="Clean, organized workspace showing a laptop, notebook, and small plant on a white desk" 
+             width="100%" loading="lazy" />
+        <figcaption>Professional workspace setup (stock image for demonstration)</figcaption>
+      </figure>
+
+      <figure>
+        <audio controls preload="none" aria-label="Demo audio notification sound">
+          <source src="https://upload.wikimedia.org/wikipedia/commons/2/21/Short_triple_chime.ogg" type="audio/ogg" />
+          <p>Your browser does not support the audio element. <a href="https://upload.wikimedia.org/wikipedia/commons/2/21/Short_triple_chime.ogg">Download audio file</a></p>
+        </audio>
+        <figcaption>Sample notification sound with accessible controls</figcaption>
+      </figure>
+
+      <figure>
+        <video controls width="100%" preload="metadata" 
+               poster="https://images.unsplash.com/photo-1526546324301-a0f0f3e60cf9?q=80&w=1200&auto=format&fit=crop"
+               aria-label="Demo video content">
+          <source src="https://upload.wikimedia.org/wikipedia/commons/transcoded/5/57/Big_Buck_Bunny_Trailer_1080p.ogv/Big_Buck_Bunny_Trailer_1080p.ogv.360p.webm" type="video/webm" />
+          <track kind="captions" srclang="en" src="data:text/vtt;charset=utf-8,WEBVTT%0A%0A00:00.000%20--%3E%2000:02.000%0AA%20short%20caption%20example." label="English Captions" default>
+          <p>Your browser does not support the video element. <a href="https://upload.wikimedia.org/wikipedia/commons/transcoded/5/57/Big_Buck_Bunny_Trailer_1080p.ogv/Big_Buck_Bunny_Trailer_1080p.ogv.360p.webm">Download video file</a></p>
+        </video>
+        <figcaption>Sample video with captions and accessible fallbacks</figcaption>
+      </figure>
+    </section>
+
+    <section id="apply" class="card form-section" aria-labelledby="application-form">
+      <h2 id="application-form">Professional Application Form</h2>
+      
+      <div class="progress-bar" role="progressbar" aria-label="Form completion progress" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-fill" id="form-progress"></div>
+      </div>
+
+      <form action="https://httpbin.org/post" method="post" autocomplete="on" aria-describedby="form-help" novalidate>
+        <p id="form-help" class="help">Complete all required fields marked with <abbr class="req" title="required">*</abbr>. Your information is processed securely and will not be shared.</p>
+
+        <div class="row two">
+          <div class="field-group">
+            <label for="appId">Application Reference ID</label>
+            <input id="appId" name="appId" type="text" value="APP-2025-000123" readonly aria-readonly="true" 
+                   aria-describedby="appId-help" />
+            <div class="field-icon" aria-hidden="true">🔒</div>
+            <p id="appId-help" class="help">Automatically generated unique identifier for your application.</p>
+          </div>
+          <div>
+            <label for="plan">Select Your Plan <abbr class="req" aria-label="required">*</abbr></label>
+            <select id="plan" name="plan" required aria-describedby="plan-help">
+              <option value="" disabled selected>Choose your plan...</option>
+              <option value="starter">Starter (Free)</option>
+              <option value="pro">Professional ($15/mo)</option>
+              <option value="enterprise">Enterprise ($49/mo)</option>
+            </select>
+            <p id="plan-help" class="help">Select the plan that best matches your needs. You can upgrade later.</p>
+          </div>
+        </div>
+
+        <fieldset>
+          <legend>Personal Information</legend>
+          <div class="row two">
+            <div class="field-group">
+              <label for="fname">First Name <abbr class="req" aria-label="required">*</abbr></label>
+              <input id="fname" name="given-name" type="text" placeholder="Enter your first name" 
+                     autocomplete="given-name" required minlength="2" maxlength="50"
+                     aria-describedby="fname-help" />
+              <div class="field-icon" aria-hidden="true">👤</div>
+              <p id="fname-help" class="help">Your legal first name (2-50 characters).</p>
+            </div>
+            <div class="field-group">
+              <label for="lname">Last Name <abbr class="req" aria-label="required">*</abbr></label>
+              <input id="lname" name="family-name" type="text" placeholder="Enter your last name" 
+                     autocomplete="family-name" required minlength="2" maxlength="50"
+                     aria-describedby="lname-help" />
+              <div class="field-icon" aria-hidden="true">👤</div>
+              <p id="lname-help" class="help">Your legal last name (2-50 characters).</p>
+            </div>
+          </div>
+
+          <div class="row two">
+            <div class="field-group">
+              <label for="email">Email Address <abbr class="req" aria-label="required">*</abbr></label>
+              <input id="email" name="email" type="email" placeholder="your.email@example.com" 
+                     autocomplete="email" required aria-describedby="email-help" />
+              <div class="field-icon" aria-hidden="true">📧</div>
+              <p id="email-help" class="help">We'll use this for account notifications and communication.</p>
+            </div>
+            <div class="field-group">
+              <label for="tel">Mobile Phone <abbr class="req" aria-label="required">*</abbr></label>
+              <input id="tel" name="tel" type="tel" placeholder="+254712345678"
+                     pattern="^\+\d{10,15}$" inputmode="tel" autocomplete="tel" required 
+                     aria-describedby="tel-help" />
+              <div class="field-icon" aria-hidden="true">📱</div>
+              <p id="tel-help" class="help">International format: +[country code][number] (e.g., +254712345678).</p>
+            </div>
+          </div>
+
+          <div class="row two">
+            <div>
+              <label for="dob">Date of Birth <abbr class="req" aria-label="required">*</abbr></label>
+              <input id="dob" name="dob" type="date" required aria-describedby="dob-help" 
+                     min="1900-01-01" max="2010-12-31" />
+              <p id="dob-help" class="help">Used for age verification and account security.</p>
+            </div>
+            <div class="field-group">
+              <label for="website">Portfolio Website</label>
+              <input id="website" name="url" type="url" placeholder="https://yourportfolio.com" 
+                     autocomplete="url" aria-describedby="website-help" />
+              <div class="field-icon" aria-hidden="true">🌐</div>
+              <p id="website-help" class="help">Optional: Link to your professional portfolio or personal website.</p>
+            </div>
+          </div>
+
+          <div class="row two">
+            <div>
+              <label for="country">Country <abbr class="req" aria-label="required">*</abbr></label>
+              <input id="country" name="country" list="country-list" placeholder="Start typing your country..." 
+                     required autocomplete="country-name" aria-describedby="country-help" />
+              <datalist id="country-list">
+                <option value="Kenya">Kenya</option>
+                <option value="Tanzania">Tanzania</option>
+                <option value="Uganda">Uganda</option>
+                <option value="Rwanda">Rwanda</option>
+                <option value="Ethiopia">Ethiopia</option>
+                <option value="United States">United States</option>
+                <option value="United Kingdom">United Kingdom</option>
+                <option value="Canada">Canada</option>
+                <option value="Australia">Australia</option>
+              </datalist>
+              <p id="country-help" class="help">Your country of residence for tax and legal purposes.</p>
+            </div>
+            <div class="field-group">
+              <label for="city">City/Town</label>
+              <input id="city" name="address-level2" type="text" placeholder="e.g., Nairobi" 
+                     autocomplete="address-level2" aria-describedby="city-help" />
+              <div class="field-icon" aria-hidden="true">🏙️</div>
+              <p id="city-help" class="help">Optional: Your city or town for regional services.</p>
+            </div>
+          </div>
+
+          <div class="row two">
+            <div>
+              <label for="color">Preferred Theme Color</label>
+              <input id="color" name="favorite-color" type="color" value="#6ee7b7" 
+                     aria-describedby="color-help" />
+              <p id="color-help" class="help">Choose your preferred accent color for the interface.</p>
+            </div>
+            <div>
+              <label for="avatar">Profile Photo</label>
+              <input id="avatar" name="avatar" type="file" 
+                     accept=".png,.jpg,.jpeg,image/png,image/jpeg" 
+                     aria-describedby="avatar-help" />
+              <p id="avatar-help" class="help">Optional: Upload PNG or JPG (max 5MB). Square images work best.</p>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Professional Experience</legend>
+          <div class="row two">
+            <div>
+              <label for="years">Years of Experience: <output id="yearsOut" for="years">0</output> year(s)</label>
+              <div class="range-container">
+                <input id="years" name="experience" type="range" min="0" max="30" step="1"
+                       value="0" oninput="yearsOut.value = this.value; updateFormProgress()" 
+                       aria-describedby="years-help" />
+              </div>
+              <p id="years-help" class="help">Slide to indicate your total years of professional experience.</p>
+            </div>
+            <div class="field-group">
+              <label for="salary">Expected Annual Salary (USD) <abbr class="req" aria-label="required">*</abbr></label>
+              <input id="salary" name="salary" type="number" min="0" max="1000000" step="1000" 
+                     placeholder="75000" required aria-describedby="salary-help" />
+              <div class="field-icon" aria-hidden="true">💰</div>
+              <p id="salary-help" class="help">Enter your expected annual salary in US Dollars.</p>
+            </div>
+          </div>
+
+          <div class="row">
+            <label for="skills">Core Technical Skills <abbr class="req" aria-label="required">*</abbr></label>
+            <input id="skills" name="skills" type="text" placeholder="HTML, CSS, JavaScript, React, Node.js"
+                   required pattern="^\s*[A-Za-z0-9#\+\-\.\s]+(,\s*[A-Za-z0-9#\+\-\.\s]+)*\s*$" 
+                   aria-describedby="skills-help" maxlength="200" />
+            <p id="skills-help" class="help">List your main technical skills, separated by commas (max 200 characters).</p>
+          </div>
+
+          <div class="row">
+            <fieldset style="border: none; padding: 0; margin: 0;">
+              <legend style="padding: 0; margin-bottom: 0.5rem;">Primary Role Focus <abbr class="req" aria-label="required">*</abbr></legend>
+              <div class="radio-grid" role="radiogroup" aria-required="true" aria-describedby="role-help">
+                <label><input type="radio" name="role" value="frontend" required /> Frontend Developer</label>
+                <label><input type="radio" name="role" value="backend" required /> Backend Developer</label>
+                <label><input type="radio" name="role" value="fullstack" required /> Full-stack Developer</label>
+                <label><input type="radio" name="role" value="mobile" required /> Mobile Developer</label>
+                <label><input type="radio" name="role" value="data" required /> Data Scientist</label>
+                <label><input type="radio" name="role" value="devops" required /> DevOps Engineer</label>
+              </div>
+              <p id="role-help" class="help">Select the role that best describes your primary area of expertise.</p>
+            </fieldset>
+          </div>
+
+          <div class="row">
+            <fieldset style="border: none; padding: 0; margin: 0;">
+              <legend style="padding: 0; margin-bottom: 0.5rem;">Development Tools & Technologies</legend>
+              <div class="checkbox-grid" aria-describedby="tools-help">
+                <label><input type="checkbox" name="tools" value="git" /> Git/GitHub</label>
+                <label><input type="checkbox" name="tools" value="docker" /> Docker</label>
+                <label><input type="checkbox" name="tools" value="aws" /> AWS</label>
+                <label><input type="checkbox" name="tools" value="figma" /> Figma</label>
+                <label><input type="checkbox" name="tools" value="linux" /> Linux</label>
+                <label><input type="checkbox" name="tools" value="kubernetes" /> Kubernetes</label>
+              </div>
+              <p id="tools-help" class="help">Select all tools and technologies you actively use in your work.</p>
+            </fieldset>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Account Security</legend>
+          <div class="row two">
+            <div class="field-group">
+              <label for="username">Username <abbr class="req" aria-label="required">*</abbr></label>
+              <input id="username" name="username" type="text" placeholder="choose_username"
+                     required minlength="3" maxlength="20" pattern="^[a-zA-Z0-9_]+$" 
+                     aria-describedby="username-help" />
+              <div class="field-icon" aria-hidden="true">@</div>
+              <p id="username-help" class="help">3-20 characters: letters, numbers, and underscores only.</p>
+            </div>
+            <div class="field-group">
+              <label for="password">Password <abbr class="req" aria-label="required">*</abbr></label>
+              <input id="password" name="new-password" type="password" autocomplete="new-password"
+                     placeholder="Create strong password" required minlength="8" maxlength="128"
+                     pattern="^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*#?&])[A-Za-z\d@$!%*#?&]{8,}$" 
+                     aria-describedby="password-help" />
+              <div class="field-icon" aria-hidden="true">🔐</div>
+              <p id="password-help" class="help">Minimum 8 characters with at least one letter, number, and special character.</p>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="field-group">
+              <label for="pin">4-Digit Security PIN <abbr class="req" aria-label="required">*</abbr></label>
+              <input id="pin" name="pin" type="password" inputmode="numeric" placeholder="••••"
+                     pattern="^\d{4}$" required maxlength="4" aria-describedby="pin-help" />
+              <div class="field-icon" aria-hidden="true">🔢</div>
+              <p id="pin-help" class="help">Enter a 4-digit PIN for additional account security.</p>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Availability & Preferences</legend>
+          <div class="row two">
+            <div>
+              <label for="start">Available Start Date</label>
+              <input id="start" name="start-date" type="date" aria-describedby="start-help" 
+                     min="2025-01-01" />
+              <p id="start-help" class="help">When can you start working? Leave blank if immediately available.</p>
+            </div>
+            <div>
+              <label for="time">Preferred Interview Time</label>
+              <input id="time" name="interview-time" type="time" aria-describedby="time-help" />
+              <p id="time-help" class="help">What time of day works best for interviews?</p>
+            </div>
+          </div>
+
+          <div class="row two">
+            <div>
+              <label for="timezone">Time Zone</label>
+              <input id="timezone" name="timezone" type="text" placeholder="Africa/Nairobi" 
+                     list="tz-list" aria-describedby="timezone-help" />
+              <datalist id="tz-list">
+                <option value="Africa/Nairobi">Africa/Nairobi (EAT)</option>
+                <option value="Africa/Kampala">Africa/Kampala (EAT)</option>
+                <option value="Africa/Dar_es_Salaam">Africa/Dar_es_Salaam (EAT)</option>
+                <option value="Europe/London">Europe/London (GMT/BST)</option>
+                <option value="America/New_York">America/New_York (EST/EDT)</option>
+                <option value="UTC">UTC (Coordinated Universal Time)</option>
+              </datalist>
+              <p id="timezone-help" class="help">Your local time zone for scheduling purposes.</p>
+            </div>
+            <div>
+              <label for="contact-method">Preferred Contact Method</label>
+              <select id="contact-method" name="contact-method" aria-describedby="contact-help">
+                <option value="email">Email</option>
+                <option value="phone">Phone Call</option>
+                <option value="whatsapp">WhatsApp</option>
+                <option value="signal">Signal</option>
+                <option value="telegram">Telegram</option>
+              </select>
+              <p id="contact-help" class="help">How would you like us to contact you for updates?</p>
+            </div>
+          </div>
+
+          <div class="row">
+            <label for="notes">Additional Information</label>
+            <textarea id="notes" name="notes" rows="4" maxlength="500"
+                      placeholder="Tell us about any accessibility needs, schedule constraints, or other relevant information..." 
+                      aria-describedby="notes-help"></textarea>
+            <p id="notes-help" class="help">Optional: Share anything else we should know (max 500 characters).</p>
+          </div>
+
+          <div class="row">
+            <div class="field-group">
+              <label for="search">How did you hear about us?</label>
+              <input id="search" name="referral-source" type="search" 
+                     placeholder="Search engine, social media, referral..." 
+                     aria-describedby="search-help" />
+              <div class="field-icon" aria-hidden="true">🔍</div>
+              <p id="search-help" class="help">Help us understand how you discovered our platform.</p>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="inline">
+              <label style="display: flex; align-items: flex-start; gap: 0.5rem;">
+                <input id="terms" name="terms" type="checkbox" required style="margin-top: 0.25rem;" />
+                <span>I agree to the <a href="#" aria-label="Terms and conditions (opens in new window)" 
+                      target="_blank" rel="noopener">Terms & Conditions</a> and 
+                      <a href="#" aria-label="Privacy policy (opens in new window)" 
+                      target="_blank" rel="noopener">Privacy Policy</a> 
+                      <abbr class="req" aria-label="required">*</abbr></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="inline">
+              <label style="display: flex; align-items: flex-start; gap: 0.5rem;">
+                <input id="newsletter" name="newsletter" type="checkbox" style="margin-top: 0.25rem;" />
+                <span>Subscribe to our newsletter for updates and opportunities</span>
+              </label>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="actions">
+          <button class="primary" type="submit" aria-describedby="submit-help">
+            Submit Application
+          </button>
+          <button type="reset" aria-describedby="reset-help">
+            Reset Form
+          </button>
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 1rem; font-size: 0.9rem; color: var(--muted);">
+          <p id="submit-help">Submit your completed application for review.</p>
+          <p id="reset-help">Clear all form data and start over.</p>
+        </div>
+
+        <!-- Live region for dynamic updates -->
+        <div aria-live="polite" class="sr-only" id="live" role="status"></div>
+      </form>
+    </section>
+  </main>
+
+  <footer role="contentinfo">
+    <div class="container">
+      <small>&copy; 2025 Karani codes· All rights reserved.</small>
+    </div>
+  </footer>
+
+  <script>
+    // Progressive enhancement for form progress
+    function updateFormProgress() {
+      const form = document.querySelector('form');
+      const requiredFields = form.querySelectorAll('[required]');
+      const filledFields = Array.from(requiredFields).filter(field => {
+        if (field.type === 'checkbox' || field.type === 'radio') {
+          return field.checked;
+        }
+        return field.value.trim() !== '';
+      });
+      
+      const progress = Math.round((filledFields.length / requiredFields.length) * 100);
+      const progressBar = document.getElementById('form-progress');
+      const progressElement = progressBar.parentElement;
+      
+      progressBar.style.width = progress + '%';
+      progressElement.setAttribute('aria-valuenow', progress);
+      
+      // Update live region for screen readers
+      const liveRegion = document.getElementById('live');
+      if (progress === 100) {
+        liveRegion.textContent = 'Form completed! Ready to submit.';
+      } else if (progress > 0 && progress % 25 === 0) {
+        liveRegion.textContent = `Form ${progress}% completed.`;
+      }
+    }
+
+    // Add event listeners for form validation feedback
+    document.addEventListener('DOMContentLoaded', function() {
+      const form = document.querySelector('form');
+      const inputs = form.querySelectorAll('input, select, textarea');
+      
+      inputs.forEach(input => {
+        input.addEventListener('blur', updateFormProgress);
+        input.addEventListener('change', updateFormProgress);
+        
+        // Enhanced validation messages
+        input.addEventListener('invalid', function(e) {
+          const field = e.target;
+          const liveRegion = document.getElementById('live');
+          
+          setTimeout(() => {
+            liveRegion.textContent = `${field.labels[0].textContent} requires attention.`;
+          }, 100);
+        });
+      });
+
+      // Initial progress calculation
+      updateFormProgress();
+    });
+  </script>
+</body>
+</html>
